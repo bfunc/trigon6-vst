@@ -517,6 +517,28 @@ const char* waveOf (const std::string& id)
     return nullptr;
 }
 
+// Turns wheel events into whole steps. A notched mouse wheel gives one step per notch; a trackpad or a smooth-scroll
+// wheel sends many small events, which are added up so one swipe doesn't run the control to its end. Inertial
+// (fling) events are ignored: the value should stop when the finger stops.
+struct WheelSteps
+{
+    int take (const juce::MouseWheelDetails& w, float perStep)
+    {
+        if (w.isInertial || w.deltaY == 0.0f)
+            return 0;
+        if (! w.isSmooth)
+        {
+            sum = 0.0f;
+            return w.deltaY > 0.0f ? 1 : -1;
+        }
+        sum += w.deltaY;
+        const int n = (int) (sum / perStep);   // truncates toward zero, the remainder is kept
+        sum -= (float) n * perStep;
+        return n;
+    }
+    float sum = 0.0f;
+};
+
 class Cell : public juce::Component, public juce::SettableTooltipClient
 {
 public:
@@ -579,7 +601,7 @@ public:
 
     void mouseDown (const juce::MouseEvent& e) override
     {
-        if (ctrlResets() && e.mods.isCtrlDown() && ! e.mods.isPopupMenu())
+        if (ctrlResets() && e.mods.isCommandDown() && ! e.mods.isPopupMenu())   // Ctrl on Windows, Cmd on macOS
         {
             b.front().toDefault();          // Ctrl+click: the parameter's default position
             swallowed = true;
@@ -731,7 +753,8 @@ protected:
     {
         held = true;
         startY = e.position.y;
-        startValue = turnedFrom();
+        startValue = (float) turnedFrom();
+        fineDrag = e.mods.isShiftDown();
         b.front().begin();
         grabKeyboardFocus();
         keyboard = false;
@@ -740,8 +763,16 @@ protected:
     void drag (const juce::MouseEvent& e) override
     {
         const auto& m = b.front();
-        const float perPixel = (float) (top() - m.def->min) / (e.mods.isShiftDown() ? 1600.0f : 200.0f);
-        turnTo ((int) std::lround ((float) startValue + (startY - e.position.y) * perPixel));
+        const bool fine = e.mods.isShiftDown();
+        if (fine != fineDrag)
+        {
+            // Shift pressed or released mid-drag: carry on from where the knob is, no jump
+            fineDrag = fine;
+            startY = e.position.y;
+            startValue = (float) turnedFrom();
+        }
+        const float perPixel = (float) (top() - m.def->min) / (fine ? 1600.0f : 200.0f);
+        turnTo ((int) std::lround (startValue + (startY - e.position.y) * perPixel));
         repaint();
     }
     void up (const juce::MouseEvent&) override
@@ -761,8 +792,10 @@ protected:
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& w) override
     {
         const auto& m = b.front();
-        const int step = juce::jmax (1, (top() - m.def->min) / 127);
-        stepBy (w.deltaY > 0 ? step : -step);
+        const int n = wheel.take (w, 0.05f);
+        if (n == 0)
+            return;
+        stepBy (n * juce::jmax (1, (top() - m.def->min) / 127));
         repaint();
     }
     bool keyPressed (const juce::KeyPress& k) override
@@ -790,7 +823,9 @@ protected:
 private:
     bool effect, held = false, keyboard = false;
     float startY = 0.0f;
-    int startValue = 0;
+    float startValue = 0.0f;
+    bool fineDrag = false;
+    WheelSteps wheel;
 };
 
 // --- a square button; the three wave buttons of an oscillator show their wave above
@@ -1015,7 +1050,7 @@ protected:
         }
     }
 
-    juce::String hintBack() const override { return "Double-click: back to the preset"; }
+    juce::String hintBack() const override { return "Double-click: back to the preset · Ctrl+click: default"; }
 
     void activate() override
     {
@@ -1031,7 +1066,7 @@ protected:
         start = e.position;
         startIndex = indexOf (m.value());
         moved = false;
-        m.begin();
+        gesture = false;   // opened only when the value really changes, so a plain click on the cap stays silent
         grabKeyboardFocus();
     }
     void drag (const juce::MouseEvent& e) override
@@ -1041,15 +1076,23 @@ protected:
             return;
         moved = true;
         const auto& m = b.front();
+        if (! gesture)
+        {
+            m.begin();
+            gesture = true;
+        }
         m.set (m.def->min + juce::jlimit (0, count() - 1, startIndex + (int) d));
         repaint();
     }
-    void up (const juce::MouseEvent&) override
+    void up (const juce::MouseEvent& e) override
     {
         const auto& m = b.front();
-        if (! moved && hit >= 0)
-            m.set (m.def->min + hit);
-        m.end();
+        // A click on a tick picks it; the second click of a double-click is left to mouseDoubleClick (back to preset).
+        if (! moved && hit >= 0 && e.getNumberOfClicks() < 2 && indexOf (m.value()) != hit)
+            m.put (m.def->min + hit);
+        if (gesture)
+            m.end();
+        gesture = false;
         repaint();
     }
     void mouseDoubleClick (const juce::MouseEvent&) override
@@ -1059,9 +1102,10 @@ protected:
     }
     void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& w) override
     {
-        if (w.deltaY == 0.0f)
+        const int n = wheel.take (w, 0.25f);   // a trackpad swipe of about a quarter "notch" per octave
+        if (n == 0)
             return;
-        stepTo (indexOf (b.front().value()) + (w.deltaY > 0.0f ? 1 : -1));
+        stepTo (indexOf (b.front().value()) + n);
         repaint();
     }
     bool keyPressed (const juce::KeyPress& k) override
@@ -1110,7 +1154,8 @@ private:
 
     Point<float> start;
     int hit = -1, startIndex = 0;
-    bool moved = false;
+    bool moved = false, gesture = false;
+    WheelSteps wheel;
 };
 
 // --- a red window; a click opens the list of choices

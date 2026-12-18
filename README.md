@@ -48,7 +48,9 @@ Until there is one, nothing is marked. Every value that differs from it shows it
 - **Knob**: a grey arc on the ring from the preset's value to the pointer (the longer, the further away), ending in a
   dot; a difference of one step still leaves a short arc. Double-click the knob to put the preset's value back (it goes
   to the synth). Hover: "preset 80, now 100, delta +20".
-  Ctrl+click a knob puts its default position back; Shift+drag turns it 8 times slower (one step at a time).
+  Ctrl+click a knob puts its default position back; Shift+drag turns it 8 times slower (one step at a time), and
+  pressing or releasing Shift mid-drag carries on from where the knob is. The wheel steps once per notch; a trackpad
+  swipe is added up, so it turns smoothly instead of jumping to the end.
 - **Button, switch, window**: a small grey dot at its corner. Click it to put the preset's value back.
 - **LED lists, the keyboard row**: the preset's choice shows as a grey LED while another one is lit.
 - **Octave knobs** (Osc 1-3): the preset's tick shows warm grey with a grey arc to the red current one; double-click,
