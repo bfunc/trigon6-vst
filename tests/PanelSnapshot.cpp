@@ -44,7 +44,7 @@ int main (int argc, char** argv)
     int failures = 0;
     if (argc > 4 && juce::String (argv[4]) == "all")
     {
-        // click every control once: a knob, button, saw, LED list or octave dial must change its value
+        // click every control once: a knob, button, saw, LED list or octave knob must change its value
         for (const auto& c : t6ui::panelGeo().cells)
         {
             const juce::String id (c.id);

@@ -1,3 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8">
 <title>Trigon6 Panel Spacing</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,11 +62,11 @@ body {
 .tog input { accent-color: var(--orange); width: 15px; height: 15px; }
 .status { font: 500 12px/1 var(--font-label); color: #b8b8bc; }
 
-.sec { background: var(--sec); border: 1px solid var(--edge); display: flex; flex-direction: column; padding: 8px 12px 12px; min-width: 0; flex: 1 1 auto; }
+.sec { background: var(--sec); border: 1px solid var(--edge); display: flex; flex-direction: column; padding: 7px 10px 10px; min-width: 0; flex: 1 1 auto; }
 .subrow { display: flex; gap: 8px; flex: 1 1 auto; min-width: 0; }
 .sec > h3 { margin: 0; text-align: center; font: 400 11px/1 var(--font-display); letter-spacing: .2em; text-transform: uppercase; color: #ececee; padding: 4px 0 0; }
 .sec.big > h3 { font-size: 15px; letter-spacing: .24em; padding: 6px 0 0; }
-.rows { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding-top: 12px; }
+.rows { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding-top: 10px; }
 .row { display: grid; align-items: start; }
 .cell { padding-top: calc((var(--h) - var(--c)) / 2); display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .cell .ctl { height: var(--c); width: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
@@ -105,7 +106,16 @@ body {
 .gl svg { width: 12px; height: 12px; display: block; }
 .anchor.br .dd { top: auto; bottom: 0; transform: translate(62%, 62%); }
 .dd { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); border: 0; padding: 0; cursor: pointer; box-shadow: 0 0 0 3px var(--sec); }
-.oct { overflow: visible; width: 96px; height: 88px; display: block; cursor: pointer; touch-action: manipulation; }
+/* octave: a stepped knob (the panel's knob body) with detent ticks; red tick = current, warm grey tick + grey arc = the preset's
+   choice when it differs; a small seven-segment window under it shows the value (no label) */
+.oct { position: relative; width: 98px; height: var(--c); flex: none; cursor: ns-resize; touch-action: none; outline: none; }
+.oct svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.oct text { font: 700 10px var(--font-label); fill: var(--name); letter-spacing: .02em; }
+.oct text.on { fill: #f1f1f3; }
+.oct text.pre { fill: #a39d94; }
+.oct [data-i] { cursor: pointer; }
+.oct:focus-visible { outline: 2px solid #ffffff66; outline-offset: 2px; border-radius: 3px; }
+.octv { font: 400 11.5px/1 var(--font-lcd); background: #050506; color: var(--led); border: 1px solid #000; box-shadow: inset 0 1px 3px #000; border-radius: 2px; padding: 1px 4px; min-width: 26px; text-align: center; margin-top: -5px; text-shadow: 0 0 4px #ff3b1f99; }
 .env { width: 100%; height: 62px; display: block; border-radius: 2px; touch-action: none; }
 .leds.grid2 { display: grid; grid-template-columns: auto auto; gap: 0; }
 .leds.grid2 .ledcol { white-space: nowrap; }
@@ -232,17 +242,24 @@ body {
       ["Glide / Unison", [["arp_hold", "glide_rate", "glide_mode", "glide_on", "unison_voices", "unison_on"]], "0.85fr 1fr 1.4fr 0.95fr 1fr 0.95fr"]
     ],
     [
-      ["Oscillators", [{ w: 516, at: [["osc1_octave", 46.8, 96], ["osc2_sync", 127.6, 70], ["osc1_tri", 186.7, 40], ["osc1_saw", 228.8, 40], ["osc1_pulse", 271, 40], ["osc1_pw", 332.8, 70], ["osc1_volume", 400.7, 70], ["fdbk_drive", 480.9, 80]] }, { w: 516, at: [["osc2_octave", 46.8, 96], ["osc2_pitch", 132.6, 70], ["osc2_tri", 186.7, 40], ["osc2_saw", 228.8, 40], ["osc2_pulse", 271, 40], ["osc2_pw", 332.8, 70], ["osc2_volume", 400.7, 70], ["noise", 480.9, 80]] }, { w: 516, at: [["osc3_octave", 46.8, 96], ["osc3_pitch", 132.6, 70], ["osc3_tri", 186.7, 40], ["osc3_saw", 228.8, 40], ["osc3_pulse", 271, 40], ["osc3_pw", 332.8, 70], ["osc3_volume", 400.7, 70], ["osc3_keyboard", 480.9, 80]] }]],
+      ["Oscillators", [{ w: 516, at: [["osc1_octave", 45.8, 98], ["osc2_sync", 127.6, 70], ["osc1_tri", 186.7, 40], ["osc1_saw", 228.8, 40], ["osc1_pulse", 271, 40], ["osc1_pw", 332.8, 70], ["osc1_volume", 400.7, 70], ["fdbk_drive", 480.9, 80]] }, { w: 516, at: [["osc2_octave", 45.8, 98], ["osc2_pitch", 132.6, 70], ["osc2_tri", 186.7, 40], ["osc2_saw", 228.8, 40], ["osc2_pulse", 271, 40], ["osc2_pw", 332.8, 70], ["osc2_volume", 400.7, 70], ["noise", 480.9, 80]] }, { w: 516, at: [["osc3_octave", 45.8, 98], ["osc3_pitch", 132.6, 70], ["osc3_tri", 186.7, 40], ["osc3_saw", 228.8, 40], ["osc3_pulse", 271, 40], ["osc3_pw", 332.8, 70], ["osc3_volume", 400.7, 70], ["osc3_keyboard", 480.9, 80]] }]],
       { multi: true, subs: [["Seq", [["seq_on"]], null, null, 1.1], ["Arp", [["arp_on", "arp_octaves", "arp_mode"]], "1fr 1fr 1.1fr", null, 3.2], ["Clock", [["bpm", "clock_divide"]], "1fr 1.7fr", null, 2.8]] },
       ["Master", [["distortion", "vintage", "pan_spread", "program_volume", "pitch_wheel_range", "key_mode"]]]
     ],
     [
       ["Effects", [["fxa_type", "fxa_param1", "fxa_param2", "fxa_mix", "fxa_sync", "fx_on"], ["fxb_type", "fxb_param1", "fxb_param2", "fxb_mix", "fxb_sync", ""]], "1.28fr 1fr 1fr 1fr .81fr .75fr"],
-      ["Filter", [["cutoff", "resonance", "fenv_amount", "filter_2pole", "filter_keyboard"], ["env:fenv"], ["fenv_attack", "fenv_decay", "fenv_sustain", "fenv_release", "fenv_velocity"]]],
+      ["Filter", [["cutoff", "resonance", "fenv_amount", "filter_2pole", "filter_keyboard"], ["env:fenv"], ["fenv_attack", "fenv_decay", "fenv_sustain", "fenv_release", "fenv_velocity"]], null, ["71.6px 71.6px 71.6px 68.3px 81.8px"]],
       ["Amplifier", [["env:vca"], ["vca_attack", "vca_decay", "vca_sustain", "vca_release", "vca_velocity"]]]
     ]
   ];
   var BIG = { Oscillators: 1, Filter: 1, Effects: 1 };
+  /* knobs bigger than their section's size: Cutoff 1.29x the Filter knobs (62 px), as on the synth; nudged left so the knob gaps stay even */
+  var KBIG = { cutoff: 80 };
+  /* a left inset for a row with its own px columns: the Filter top row (even knob gaps, Resonance / Amount close over Decay /
+     Sustain) sits as far from the frame on the left as on the right, like the other sections */
+  var ROWPAD = { "Filter:0": "12.6px" };
+  /* a button whose name sits on its row's label line (the names under the knobs) instead of right under the button */
+  var LABLINE = { osc2_sync: 1 };
 
   /* ---- values: saved (S) and current (V), a few of them apart ---- */
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -541,33 +558,64 @@ body {
       ctl.appendChild(c); inst.c = Math.max(5, p.ch.length) * 17;
       inst.draw = function () { items.forEach(function (li, i) { li.classList.toggle("on", V[id] === i); li.classList.toggle("pre", diffOf(id) && S[id] === i); }); };
     } else if (OCTAVE[id]) {
-      /* a cap with the choices on an arc above it, as on the synth */
-      var os = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      os.setAttribute("class", "oct"); os.setAttribute("viewBox", "0 0 100 92"); os.setAttribute("role", "group"); os.setAttribute("aria-label", p.name);
-      var base = [-70, -35, 0, 35, 70], angles = p.ch.length === 6 ? [-105].concat(base) : base;
-      os.addEventListener("click", function (e) {
-        var t = e.target.closest ? e.target.closest("[data-i]") : null;
-        if (t) setV(id, +t.getAttribute("data-i")); else setV(id, (V[id] + 1) % p.ch.length);
+      /* a stepped knob: the panel's knob body (66 px), one detent tick per choice, 0 at the top in every row (50 degrees a step;
+         Osc 3's LO one step left of -2); only the ends are labelled; red tick = current, warm grey tick + grey arc = the preset's
+         choice when it differs. Click a tick picks it; wheel / drag / arrow keys step; double-click = the preset. The small
+         seven-segment window under it takes the value line; no label. Same 98 x 76 footprint in all three rows. */
+      var os = mk("div", "oct"); os.setAttribute("role", "slider"); os.setAttribute("tabindex", "0"); os.setAttribute("aria-label", p.name);
+      os.setAttribute("aria-valuemin", 0); os.setAttribute("aria-valuemax", p.max);
+      var osv = document.createElementNS("http://www.w3.org/2000/svg", "svg"); osv.setAttribute("viewBox", "0 0 98 76"); os.appendChild(osv);
+      valEl = mk("div", "octv");
+      var OX = 49, OY = 38, OK = 66 / 120, olo = p.ch.length === 6;
+      var oang = function (i) { return (olo ? i - 3 : i - 2) * 50; };
+      var oarc = function (a1, a2, r) { if (a1 > a2) { var t = a1; a1 = a2; a2 = t; } var q1 = P(a1, r, OX, OY), q2 = P(a2, r, OX, OY); return '<path d="M' + f(q1[0]) + " " + f(q1[1]) + "A" + r + " " + r + " 0 " + (a2 - a1 > 180 ? 1 : 0) + " 1 " + f(q2[0]) + " " + f(q2[1]) + '" fill="none" stroke="'; };
+      var ox = 0, oy = 0, ov = 0, opid = null, omoved = false, ohit = -1;
+      os.addEventListener("pointerdown", function (e) {
+        var t = e.target.closest ? e.target.closest("[data-i]") : null; ohit = t ? +t.getAttribute("data-i") : -1;
+        opid = e.pointerId; ox = e.clientX; oy = e.clientY; ov = V[id]; omoved = false; os.setPointerCapture(opid);
+      });
+      os.addEventListener("pointermove", function (e) {
+        if (opid !== e.pointerId) return;
+        var d = ((e.clientX - ox) + (oy - e.clientY)) / (scale || 1) / 14;
+        if (!omoved && Math.abs(d) < 1) return;
+        omoved = true; setV(id, ov + (d < 0 ? Math.ceil(d) : Math.floor(d)));
+      });
+      os.addEventListener("pointerup", function (e) { if (opid !== e.pointerId) return; opid = null; if (!omoved && ohit >= 0) setV(id, ohit); });
+      os.addEventListener("pointercancel", function () { opid = null; });
+      os.addEventListener("wheel", function (e) { e.preventDefault(); setV(id, V[id] + (e.deltaY < 0 ? 1 : -1)); }, { passive: false });
+      os.addEventListener("keydown", function (e) {
+        var c = true;
+        if (e.key === "ArrowUp" || e.key === "ArrowRight") setV(id, V[id] + 1);
+        else if (e.key === "ArrowDown" || e.key === "ArrowLeft") setV(id, V[id] - 1);
+        else if (e.key === "Home" || e.key === "Escape") setV(id, S[id]);
+        else c = false;
+        if (c) e.preventDefault();
       });
       os.addEventListener("dblclick", function () { setV(id, S[id]); });
-      ctl.appendChild(os); inst.c = 88; inst.octave = true;
-      valEl = mk("div", "val"); valEl.innerHTML = "&nbsp;";
+      ctl.appendChild(os); inst.c = null; inst.octave = true;
+      label.style.display = "none";
       inst.draw = function () {
-        var h = "", cx = 50, cy = 46;
-        p.ch.forEach(function (name, i) {
-          var a = angles[i], q = P(a, 29, cx, cy), on = V[id] === i, pre = diffOf(id) && S[id] === i, tx, ty, anchor = "middle";
-          if (a === -105) { tx = q[0]; ty = q[1] + 14; }
-          else if (Math.abs(a) > 60) { tx = q[0] + (a < 0 ? -10 : 10); ty = q[1] + 3.2; anchor = a < 0 ? "end" : "start"; }
-          else if (a === 0) { tx = q[0]; ty = q[1] - 9.5; }
-          else { tx = q[0] + (a < 0 ? -4 : 4); ty = q[1] - 9; }
-          if (on) h += '<circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="7" fill="#ff3b1f" opacity=".35" filter="url(#soft)"/>';
-          if (pre) h += '<circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="6" fill="#ffffff" opacity=".09" filter="url(#soft)"/>';
-          h += '<circle cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="3.7" fill="' + (on ? "#ff3b1f" : pre ? "#55555b" : "#3a1410") + '" stroke="' + (on ? "#ff8a70" : pre ? "#8a8a92" : "#000") + '" stroke-width="1"/>';
-          h += '<text x="' + f(tx) + '" y="' + f(ty) + '" text-anchor="' + anchor + '" font-size="10" font-weight="600" font-family="Archivo Narrow, Archivo, Arial" fill="' + (on ? "#fff" : "#c6c6ca") + '">' + (name === "Lo" ? "LO" : name) + '</text>';
-          h += '<circle data-i="' + i + '" cx="' + f(q[0]) + '" cy="' + f(q[1]) + '" r="9" fill="transparent"/>';
-        });
-        h += '<circle cx="' + cx + '" cy="' + cy + '" r="17" fill="url(#capDark)" stroke="#000" stroke-width="1.3"/><circle cx="' + cx + '" cy="' + cy + '" r="14.5" fill="none" stroke="#ffffff14" stroke-width="1"/>';
-        os.innerHTML = h;
+        var v = V[id], s = S[id], df = diffOf(id) && s !== v, n = p.ch.length, i, a;
+        var h = oarc(oang(0), oang(n - 1), 45 * OK) + '#29292d" stroke-width="' + f(8 * OK) + '" stroke-linecap="round"/>';
+        if (df) h += oarc(oang(s), oang(v), 45 * OK) + ORANGE + '" stroke-width="' + f(8 * OK) + '"/>';
+        for (i = 0; i < n; i++) {
+          a = oang(i);
+          var on = i === v, pre = df && i === s, t1 = P(a, 29.5, OX, OY), t2 = P(a, 34, OX, OY), c = p.ch[i];
+          h += '<line x1="' + f(t1[0]) + '" y1="' + f(t1[1]) + '" x2="' + f(t2[0]) + '" y2="' + f(t2[1]) + '" stroke="' + (on ? "#ff4a2a" : pre ? "#bdb6ac" : "#55555b") + '" stroke-width="' + (on ? 2.4 : pre ? 2 : 1.6) + '" stroke-linecap="round"' + (on ? ' style="filter:drop-shadow(0 0 2px #ff3b1f)"' : "") + "/>";
+          if (c === "-2" || c === "+2" || c === "Lo") {
+            /* LO sits beside its tick end, raised, clear of the value window below */
+            var tl = c === "Lo" ? P(a, 34, OX, OY) : P(a, 37, OX, OY), tx = c === "Lo" ? tl[0] - 5 : tl[0], ty = c === "Lo" ? tl[1] - 2 : tl[1] + 3.2;
+            h += '<text x="' + f(tx) + '" y="' + f(ty) + '" text-anchor="' + (a < 0 ? "end" : "start") + '"' + (on ? ' class="on"' : pre ? ' class="pre"' : "") + ">" + (c === "Lo" ? "LO" : c) + "</text>";
+          }
+          var hz = P(a, 33, OX, OY);
+          h += '<circle data-i="' + i + '" cx="' + f(hz[0]) + '" cy="' + f(hz[1]) + '" r="7" fill="transparent"/>';
+        }
+        h += '<circle cx="' + OX + '" cy="' + OY + '" r="' + f(30 * OK) + '" fill="url(#capDark)" stroke="#000" stroke-width="1.5"/><circle cx="' + OX + '" cy="' + OY + '" r="' + f(27 * OK) + '" fill="none" stroke="#ffffff14"/>';
+        var pt = P(oang(v), 21 * OK, OX, OY);
+        h += '<circle cx="' + f(pt[0]) + '" cy="' + f(pt[1]) + '" r="' + f(4 * OK) + '" fill="#f6f6f6" pointer-events="none"/>';
+        osv.innerHTML = h;
+        valEl.textContent = p.ch[v] === "Lo" ? "LO" : p.ch[v];
+        os.setAttribute("aria-valuenow", v); os.setAttribute("aria-valuetext", p.ch[v]);
       };
     } else if (LEDROW[id]) {
       var r = mk("div", "ledrow");
@@ -636,13 +684,17 @@ body {
       var h = mk("h3"); h.textContent = sec[0]; d.appendChild(h);
       var KS = { Oscillators: 76, Filter: 62, Effects: 56, Seq: 60, Arp: 60, Clock: 60, Master: 64, PolyMod: 54, Aftertouch: 54, LFO: 54, "Glide / Unison": 54 }, rows = mk("div", "rows"), kSize = KS[sec[0]] || 52;
       d.style.setProperty("--k", kSize + "px");
-      if (sec[0] === "LFO") rows.style.gap = "14px";
+      if (sec[0] === "LFO") rows.style.gap = "12px";
       sec[1].forEach(function (row, ri) {
         var r = mk("div", "row"), insts = [], isPos = !Array.isArray(row), ids = isPos ? row.at.map(function (a) { return a[0]; }) : row;
         ids.forEach(function (id, k) {
           if (!id) { var bl = mk("div", "cell blank"); r.appendChild(bl); insts.push(null); return; }
           if (id === "sep") { r.appendChild(mk("div", "vsep")); insts.push(null); return; }
           var inst = id.indexOf("env:") === 0 ? makeEnv(id.slice(4), id === "env:fenv" ? "Filter" : "Amp") : id.indexOf("blk:") === 0 ? makeBlock(id.slice(4), false) : id.indexOf("blkk:") === 0 ? makeBlock(id.slice(5), true) : makeCell(id);
+          if (KBIG[id]) { inst.c = KBIG[id]; inst.el.style.setProperty("--k", KBIG[id] + "px"); inst.el.querySelector("svg.knob").style.flex = "none";
+            /* shift it left by its extra drawn radius (arc 49 of 60), so the gap to the next knob looks the same as between the others */
+            var nudge = (-(KBIG[id] - kSize) / 2 * 49 / 60).toFixed(1);
+            inst.el.style.position = "relative"; inst.el.style.left = nudge + "px"; inst.el.setAttribute("data-nudge", nudge); }
           if (inst.c == null) inst.c = kSize;
           inst.el.style.setProperty("--c", inst.c + "px");
           inst.el.querySelector(".ctl").style.setProperty("--c", inst.c + "px");
@@ -651,10 +703,13 @@ body {
         });
         var hh = Math.max.apply(null, insts.map(function (i) { return i ? Math.max(i.c, i.h || 0) : 0; })), hasBlk = insts.some(function (i) { return i && i.h; });
         r.style.setProperty("--h", hh + "px");
-        insts.forEach(function (i) { if (i && (i.knob || i.octave) && !hasBlk) { i.el.style.setProperty("--c", hh + "px"); i.el.querySelector(".ctl").style.setProperty("--c", hh + "px"); } });
+        insts.forEach(function (i) { if (i && i.knob && !hasBlk) { i.el.style.setProperty("--c", hh + "px"); i.el.querySelector(".ctl").style.setProperty("--c", hh + "px"); } });
+        /* a knob's name starts at hh - 5 + 14.3 (value line) + 5; a button's at its top padding + c + 5 */
+        ids.forEach(function (id, k) { if (LABLINE[id] && insts[k]) insts[k].el.style.paddingTop = (hh + 14.3 - insts[k].c - 5).toFixed(1) + "px"; });
         var custom = (sec[3] && sec[3][ri]) || sec[2] || null;
         if (isPos) { r.style.gridTemplateColumns = row.w + "px"; r.style.justifyContent = "center"; }
         else r.style.gridTemplateColumns = custom || "repeat(" + ids.length + ",minmax(0,1fr))";
+        if (ROWPAD[sec[0] + ":" + ri]) r.style.paddingLeft = ROWPAD[sec[0] + ":" + ri];
         rows.appendChild(r);
       });
       d.appendChild(rows); return d;
@@ -705,7 +760,7 @@ body {
   document.getElementById("showDiff").addEventListener("change", function (e) { showDiff = e.target.checked; refreshAll(); });
 
   /* ---- scale the window to the viewer ---- */
-  var VISIBLE = "svg.knob, .btn, .win, .ledcol, .led, svg.env, svg.oct, .lab, .val";
+  var VISIBLE = "svg.knob, .btn, .win, .ledcol, .led, svg.env, .oct, .octv, .lab, .val";
   function normalize() {
     var secs = document.querySelectorAll(".sec"), k = scale || 1;
     secs.forEach(function (s) { s.querySelector(".rows").style.transform = ""; });
@@ -721,7 +776,10 @@ body {
       s.querySelectorAll(VISIBLE).forEach(function (e) {
         if (e.closest(".blank") || e.offsetParent === null) return;
         var r = e.getBoundingClientRect(); if (!r.width) return;
-        top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom); left = Math.min(left, r.left); right = Math.max(right, r.right);
+        top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom);
+        /* the nudged big knobs (KBIG) count only for the height, so their size and nudge don't shift the section sideways */
+        if (e.closest("[data-nudge]")) return;
+        left = Math.min(left, r.left); right = Math.max(right, r.right);
       });
       if (top > bottom) return;
       var dx = ((sr.right - right) - (left - sr.left)) / 2 / k, dy = ((sr.bottom - bottom) - (top - hr.bottom)) / 2 / k;

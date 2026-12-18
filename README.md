@@ -48,8 +48,11 @@ Until there is one, nothing is marked. Every value that differs from it shows it
 - **Knob**: a grey arc on the ring from the preset's value to the pointer (the longer, the further away), ending in a
   dot; a difference of one step still leaves a short arc. Double-click the knob to put the preset's value back (it goes
   to the synth). Hover: "preset 80, now 100, delta +20".
+  Ctrl+click a knob puts its default position back; Shift+drag turns it 8 times slower (one step at a time).
 - **Button, switch, window**: a small grey dot at its corner. Click it to put the preset's value back.
-- **LED lists, octave dials, the keyboard row**: the preset's choice shows as a grey LED while another one is lit.
+- **LED lists, the keyboard row**: the preset's choice shows as a grey LED while another one is lit.
+- **Octave knobs** (Osc 1-3): the preset's tick shows warm grey with a grey arc to the red current one; double-click,
+  Home or Esc puts it back.
 - **Envelope displays** (filter, amp): the preset's shape is drawn dashed behind the current one; double-click puts it back.
 - **Reset** (top bar): every parameter back to the preset, sent to the synth. Grey when nothing differs.
 - **Compare** (top bar): hold to hear the preset, release to go back to your edit. Only the parameters that differ

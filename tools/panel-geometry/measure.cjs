@@ -35,10 +35,10 @@ const fs = require('fs');
       if (env) { id = ['env:fenv', 'env:vca'][envN++]; }
       if (!id) return;
       const rec = { id, cell: R(c), ctl: R(ctl) };
-      const main = ctl.querySelector('svg.knob, svg.oct, svg.env, .win, .ledrow, .leds, .saw .btn, .btn');
+      const main = ctl.querySelector('svg.knob, .oct, svg.env, .win, .ledrow, .leds, .saw .btn, .btn');
       if (main) rec.main = R(main);
-      const val = c.querySelector(':scope > .val');
-      if (val && c.querySelector('svg.knob') && vis(val)) rec.val = R(val);
+      const val = c.querySelector(':scope > .val, :scope > .octv');
+      if (val && (c.querySelector('svg.knob') || val.classList.contains('octv')) && vis(val)) rec.val = R(val);
       const lab = c.querySelector(':scope > .lab');
       if (lab && vis(lab)) { rec.lab = R(lab); rec.labText = lab.textContent; }
       const items = [];

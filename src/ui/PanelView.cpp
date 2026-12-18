@@ -579,6 +579,13 @@ public:
 
     void mouseDown (const juce::MouseEvent& e) override
     {
+        if (ctrlResets() && e.mods.isCtrlDown() && ! e.mods.isPopupMenu())
+        {
+            b.front().toDefault();          // Ctrl+click: the parameter's default position
+            swallowed = true;
+            repaint();
+            return;
+        }
         if (marked() && markerBox().contains (e.position))
         {
             b.front().toPreset();
@@ -611,6 +618,7 @@ protected:
                        : juce::String();
     }
     virtual juce::String hintBack() const { return "Click the dot: back to the preset"; }
+    virtual bool ctrlResets() const { return false; }   // Ctrl+click = default position (knobs only)
     virtual bool diffTip() const { return true; }
     virtual bool lit() const { return false; }  // the name goes bright (a button that is on)
     virtual juce::String nameText() const { return juce::String::fromUTF8 (g.labText); }
@@ -651,6 +659,7 @@ protected:
 
 class KnobCell : public Cell
 {
+    bool ctrlResets() const override { return true; }
 public:
     KnobCell (const t6ui::CellGeo& geo, std::vector<Binding> bindings, MenuOverlay& m, bool effectKnob)
         : Cell (geo, std::move (bindings), m), effect (effectKnob)
@@ -702,7 +711,7 @@ protected:
         return juce::String (t6::formatValue (*m.def, v));
     }
 
-    juce::String hintBack() const override { return "Double-click: back to the preset"; }
+    juce::String hintBack() const override { return "Double-click: back to the preset · Ctrl+click: default"; }
 
     // The knob turns min..knobTop. Turning it starts from where it is drawn, so a stored value above the top (Osc PW
     // 255) stays until the knob is touched, and the first move brings it into the knob's range.
@@ -731,7 +740,7 @@ protected:
     void drag (const juce::MouseEvent& e) override
     {
         const auto& m = b.front();
-        const float perPixel = (float) (top() - m.def->min) / (e.mods.isShiftDown() ? 800.0f : 200.0f);
+        const float perPixel = (float) (top() - m.def->min) / (e.mods.isShiftDown() ? 1600.0f : 200.0f);
         turnTo ((int) std::lround ((float) startValue + (startY - e.position.y) * perPixel));
         repaint();
     }
@@ -907,80 +916,201 @@ private:
     std::vector<int> choice;
 };
 
-// --- the octave dial: a cap with the choices on an arc above it; a click on a spot picks it, elsewhere steps on
+// --- the octave knob: a stepped knob with a tick per choice, 0 at the top (50 degrees a step; Osc 3's LO one step left of
+// -2), only the ends named. Red tick = current; a warm grey tick and a grey arc = the preset's choice when it differs. A small
+// red window under it shows the value; no name. A click on a tick picks it; wheel, drag and the arrow keys step;
+// double-click, Home or Esc = the preset.
 
 class OctaveCell : public Cell
 {
 public:
-    using Cell::Cell;
+    bool ctrlResets() const override { return true; }   // it is a knob too: Ctrl+click = default
+    OctaveCell (const t6ui::CellGeo& geo, std::vector<Binding> bindings, MenuOverlay& m) : Cell (geo, std::move (bindings), m)
+    {
+        setWantsKeyboardFocus (true);
+        setMouseCursor (juce::MouseCursor::UpDownResizeCursor);
+    }
 
 protected:
+    // drawn in the mockup's 98 x 76 box; the knob body at 66 px of the 120 the knobs are drawn in
+    static constexpr float kW = 98.0f, kH = 76.0f, kCx = 49.0f, kCy = 38.0f, kK = 66.0f / 120.0f;
+
     void paintBody (juce::Graphics& gr) override
     {
         const auto& m = b.front();
-        const auto& names = m.def->choices;
-        const auto box = loc (g.main);
-        const float s = std::min (box.getWidth() / 100.0f, box.getHeight() / 92.0f);
-        juce::Graphics::ScopedSaveState saved (gr);
-        gr.addTransform (juce::AffineTransform::scale (s).translated (box.getX() + (box.getWidth() - 100.0f * s) / 2.0f, box.getY() + (box.getHeight() - 92.0f * s) / 2.0f));
-        const auto font = narrow (600, 10.0f);
-        for (int i = 0; i < (int) names.size(); ++i)
+        const int n = count(), v = indexOf (m.value()), s = indexOf (m.preset());
+        const bool differs = m.differs() && s != v;
         {
-            const float a = angleOf (i, (int) names.size());
-            const auto q = spot (a);
-            const bool on = m.value() - m.def->min == i, pre = m.differs() && m.preset() - m.def->min == i;
-            float tx, ty;
-            int anchor = 0;
-            if (a == -105.0f) { tx = q.x; ty = q.y + 14.0f; }
-            else if (std::abs (a) > 60.0f) { tx = q.x + (a < 0 ? -10.0f : 10.0f); ty = q.y + 3.2f; anchor = a < 0 ? -1 : 1; }
-            else if (a == 0.0f) { tx = q.x; ty = q.y - 9.5f; }
-            else { tx = q.x + (a < 0 ? -4.0f : 4.0f); ty = q.y - 9.0f; }
-            drawLed (gr, q, on ? 1 : pre ? 2 : 0);
-            gr.setColour (on ? juce::Colours::white : kDim);
-            drawAt (gr, font, names[(size_t) i] == "Lo" ? "LO" : juce::String (names[(size_t) i]), tx, ty, anchor);
+            juce::Graphics::ScopedSaveState saved (gr);
+            const auto o = drawOffset();
+            gr.addTransform (juce::AffineTransform::scale (drawScale()).translated (o.x, o.y));
+            const auto arc = [] (float a1, float a2)
+            {
+                juce::Path p;
+                p.addCentredArc (kCx, kCy, 45.0f * kK, 45.0f * kK, 0.0f, rad (std::min (a1, a2)), rad (std::max (a1, a2)), true);
+                return p;
+            };
+            gr.setColour (Colour (0xff29292d));
+            gr.strokePath (arc (angleOf (0), angleOf (n - 1)), juce::PathStrokeType (8.0f * kK, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+            if (differs)
+            {
+                gr.setColour (kMark);
+                gr.strokePath (arc (angleOf (s), angleOf (v)), juce::PathStrokeType (8.0f * kK, juce::PathStrokeType::curved, juce::PathStrokeType::butt));
+            }
+
+            const auto font = narrow (700, 10.0f, 0.02f);
+            for (int i = 0; i < n; ++i)
+            {
+                const float a = angleOf (i);
+                const bool on = i == v, pre = differs && i == s;
+                juce::Path tick;
+                tick.startNewSubPath (at (a, 29.5f));
+                tick.lineTo (at (a, 34.0f));
+                if (on)
+                {
+                    gr.setColour (kLed.withAlpha (0.3f));
+                    gr.strokePath (tick, juce::PathStrokeType (5.0f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                }
+                gr.setColour (on ? Colour (0xffff4a2a) : pre ? Colour (0xffbdb6ac) : Colour (0xff55555b));
+                gr.strokePath (tick, juce::PathStrokeType (on ? 2.4f : pre ? 2.0f : 1.6f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+
+                const std::string& name = m.def->choices[(size_t) i];
+                if (name == "-2" || name == "+2" || name == "Lo")
+                {
+                    const bool lo = name == "Lo";  // LO sits beside its tick, raised, clear of the window below
+                    const auto q = at (a, lo ? 34.0f : 37.0f);
+                    gr.setColour (on ? kBright : pre ? Colour (0xffa39d94) : kName);
+                    drawAt (gr, font, lo ? juce::String ("LO") : juce::String (name), lo ? q.x - 5.0f : q.x, lo ? q.y - 2.0f : q.y + 3.2f, a < 0.0f ? -1 : 1);
+                }
+            }
+
+            const float cr = 30.0f * kK, ir = 27.0f * kK;
+            drawCap (gr, { kCx, kCy }, cr, false);
+            gr.setColour (juce::Colours::black);
+            gr.drawEllipse (kCx - cr, kCy - cr, 2.0f * cr, 2.0f * cr, 1.5f);
+            gr.setColour (Colour (0x14ffffff));
+            gr.drawEllipse (kCx - ir, kCy - ir, 2.0f * ir, 2.0f * ir, 1.0f);
+            const auto d = at (angleOf (v), 21.0f * kK);
+            gr.setColour (Colour (0xfff6f6f6));
+            gr.fillEllipse (d.x - 4.0f * kK, d.y - 4.0f * kK, 8.0f * kK, 8.0f * kK);
         }
-        drawCap (gr, { 50.0f, 46.0f }, 17.0f, false);
-        gr.setColour (juce::Colours::black);
-        gr.drawEllipse (50.0f - 17.0f, 46.0f - 17.0f, 34.0f, 34.0f, 1.3f);
-        gr.setColour (Colour (0x14ffffff));
-        gr.drawEllipse (50.0f - 14.5f, 46.0f - 14.5f, 29.0f, 29.0f, 1.0f);
+
+        if (present (g.val))  // the value in a small red window, as the other windows
+        {
+            const auto r = loc (g.val);
+            gr.setColour (Colour (0xff050506));
+            gr.fillRoundedRectangle (r, 2.0f);
+            gr.setGradientFill (juce::ColourGradient (Colour (0xcc000000), r.getX(), r.getY(), Colour (0x00000000), r.getX(), r.getY() + 3.0f, false));
+            gr.fillRect (r.reduced (1.0f).withHeight (3.0f));
+            gr.setColour (juce::Colours::black);
+            gr.drawRoundedRectangle (r.reduced (0.5f), 2.0f, 1.0f);
+            const std::string& name = m.def->choices[(size_t) v];
+            const juce::String text = name == "Lo" ? juce::String ("LO") : juce::String (name);
+            gr.setFont (juce::Font { juce::FontOptions (hw::segmentFont (11.5f).getTypefacePtr()).withPointHeight (11.5f) });
+            gr.setColour (kLed.withAlpha (0.2f));  // a faint glow
+            for (const auto off : { Point<float> (-0.7f, 0.0f), Point<float> (0.7f, 0.0f), Point<float> (0.0f, -0.7f), Point<float> (0.0f, 0.7f) })
+                gr.drawText (text, r.translated (off.x, off.y), juce::Justification::centred, false);
+            gr.setColour (kLed);
+            gr.drawText (text, r, juce::Justification::centred, false);
+        }
     }
+
+    juce::String hintBack() const override { return "Double-click: back to the preset"; }
 
     void activate() override
     {
         const auto& m = b.front();
-        m.put (m.def->min + (m.value() - m.def->min + 1) % (int) m.def->choices.size());
+        m.put (m.def->min + (indexOf (m.value()) + 1) % count());
         repaint();
     }
 
     void down (const juce::MouseEvent& e) override
     {
         const auto& m = b.front();
-        const int n = (int) m.def->choices.size();
-        const auto box = loc (g.main);
-        const float s = std::min (box.getWidth() / 100.0f, box.getHeight() / 92.0f);
-        const Point<float> p ((e.position.x - box.getX() - (box.getWidth() - 100.0f * s) / 2.0f) / s, (e.position.y - box.getY() - (box.getHeight() - 92.0f * s) / 2.0f) / s);
-        for (int i = 0; i < n; ++i)
-            if (spot (angleOf (i, n)).getDistanceFrom (p) <= 9.0f)
-            {
-                m.put (m.def->min + i);
-                repaint();
-                return;
-            }
-        m.put (m.def->min + (m.value() - m.def->min + 1) % n);
+        hit = tickAt (e.position);
+        start = e.position;
+        startIndex = indexOf (m.value());
+        moved = false;
+        m.begin();
+        grabKeyboardFocus();
+    }
+    void drag (const juce::MouseEvent& e) override
+    {
+        const float d = ((e.position.x - start.x) + (start.y - e.position.y)) / 14.0f;  // a step per 14 px, right or up
+        if (! moved && std::abs (d) < 1.0f)
+            return;
+        moved = true;
+        const auto& m = b.front();
+        m.set (m.def->min + juce::jlimit (0, count() - 1, startIndex + (int) d));
         repaint();
     }
-
-    juce::String hintBack() const override { return "Click the dot: back to the preset"; }
+    void up (const juce::MouseEvent&) override
+    {
+        const auto& m = b.front();
+        if (! moved && hit >= 0)
+            m.set (m.def->min + hit);
+        m.end();
+        repaint();
+    }
+    void mouseDoubleClick (const juce::MouseEvent&) override
+    {
+        back();
+        repaint();
+    }
+    void mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& w) override
+    {
+        if (w.deltaY == 0.0f)
+            return;
+        stepTo (indexOf (b.front().value()) + (w.deltaY > 0.0f ? 1 : -1));
+        repaint();
+    }
+    bool keyPressed (const juce::KeyPress& k) override
+    {
+        const int i = indexOf (b.front().value());
+        if (k.isKeyCode (juce::KeyPress::upKey) || k.isKeyCode (juce::KeyPress::rightKey))
+            stepTo (i + 1);
+        else if (k.isKeyCode (juce::KeyPress::downKey) || k.isKeyCode (juce::KeyPress::leftKey))
+            stepTo (i - 1);
+        else if (k.isKeyCode (juce::KeyPress::homeKey) || k.isKeyCode (juce::KeyPress::escapeKey))
+            back();
+        else
+            return false;
+        repaint();
+        return true;
+    }
 
 private:
-    static float angleOf (int i, int n)
+    int count() const { return (int) b.front().def->choices.size(); }
+    int indexOf (int v) const { return juce::jlimit (0, count() - 1, v - b.front().def->min); }
+    float angleOf (int i) const { return (float) (i - (count() == 6 ? 3 : 2)) * 50.0f; }
+    static Point<float> at (float deg, float r) { return { kCx + r * std::sin (rad (deg)), kCy - r * std::cos (rad (deg)) }; }
+
+    float drawScale() const
     {
-        static const float five[] { -70.0f, -35.0f, 0.0f, 35.0f, 70.0f };
-        static const float six[] { -105.0f, -70.0f, -35.0f, 0.0f, 35.0f, 70.0f };
-        return n == 6 ? six[i] : five[juce::jmin (i, 4)];
+        const auto box = loc (g.main);
+        return std::min (box.getWidth() / kW, box.getHeight() / kH);
     }
-    static Point<float> spot (float deg) { return { 50.0f + 29.0f * std::sin (rad (deg)), 46.0f - 29.0f * std::cos (rad (deg)) }; }
+    Point<float> drawOffset() const
+    {
+        const auto box = loc (g.main);
+        const float s = drawScale();
+        return { box.getX() + (box.getWidth() - kW * s) / 2.0f, box.getY() + (box.getHeight() - kH * s) / 2.0f };
+    }
+    int tickAt (Point<float> p) const
+    {
+        const auto q = (p - drawOffset()) / drawScale();
+        for (int i = 0; i < count(); ++i)
+            if (at (angleOf (i), 33.0f).getDistanceFrom (q) <= 7.0f)
+                return i;
+        return -1;
+    }
+
+    void stepTo (int i) const { const auto& m = b.front(); m.put (m.def->min + juce::jlimit (0, count() - 1, i)); }
+    void back() const { const auto& m = b.front(); m.hasPreset() ? m.put (m.preset()) : m.toDefault(); }
+
+    Point<float> start;
+    int hit = -1, startIndex = 0;
+    bool moved = false;
 };
 
 // --- a red window; a click opens the list of choices

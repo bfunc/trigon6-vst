@@ -1,6 +1,6 @@
 # Panel geometry
 
-The Panel tab is drawn on a fixed canvas (1382 x 785 design pixels) and scaled to the window. Where every control sits
+The Panel tab is drawn on a fixed canvas (1382 x 780 design pixels) and scaled to the window. Where every control sits
 comes from the panel mockup, `docs/panel-mockup.html`, a self-contained page: the layout there is CSS flow, so the
 numbers are measured from the rendered page instead of being worked out again in C++.
 

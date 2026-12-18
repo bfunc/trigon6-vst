@@ -689,10 +689,10 @@ static void testPresets()
 
     CHECK (programLabel (0, 23) == "U 023");
     CHECK (programLabel (4, 99) == "U 499");
-    CHECK (programLabel (5, 0) == "F 000");
-    CHECK (programLabel (7, 12) == "F 212");
+    CHECK (programLabel (5, 0) == "F 500");
+    CHECK (programLabel (7, 12) == "F 712");
     CHECK (presetFileName (0, 23, "Bass: A/B?") == "U023 Bass_ A_B_.syx");
-    CHECK (presetFileName (5, 1, "") == "F001.syx");
+    CHECK (presetFileName (5, 1, "") == "F501.syx");
     CHECK (sanitizeFileName ("End. ") == "End");
     CHECK (cacheFileName (3, 42) == "b3-p042.syx");
     auto bp = parseCacheFileName ("b3-p042.syx");

@@ -11,7 +11,7 @@
 namespace t6
 {
 
-// 10 banks of 100 (all answer on a Trigon-6): banks 0-4 user (U 000-499), 5-9 factory (F 000-499).
+// 10 banks of 100 (all answer on a Trigon-6): banks 0-4 user (U 000-499), 5-9 factory (F 500-999).
 constexpr int kBankCount = 10;
 constexpr int kProgramsPerBank = 100;
 constexpr int kUserBanks = 5;
@@ -39,7 +39,7 @@ const std::vector<std::string>& programTypes();
 // The type a filter sees: the one the user set, else the one from the name, else "Other".
 std::string shownType (const std::string& userType, const std::string& name);
 
-// "U 023", "F 412": how the synth shows a program.
+// "U 023", "F 912": how the synth shows a program.
 std::string programLabel (int bank, int program);
 // "U023 Bright Bass.syx": characters Windows does not allow become '_'.
 std::string presetFileName (int bank, int program, const std::string& name);

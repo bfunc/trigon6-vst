@@ -134,7 +134,7 @@ std::string programType (const std::string& name)
 std::string programLabel (int bank, int program)
 {
     char buf[16];
-    std::snprintf (buf, sizeof buf, "%c %03d", bank < kUserBanks ? 'U' : 'F', (bank % kUserBanks) * kProgramsPerBank + program);
+    std::snprintf (buf, sizeof buf, "%c %03d", bank < kUserBanks ? 'U' : 'F', bank * kProgramsPerBank + program);  // user 000-499, factory 500-999
     return buf;
 }
 

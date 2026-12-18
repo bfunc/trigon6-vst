@@ -31,7 +31,7 @@ struct CellGeo
 {
     const char* id;
     Box cell, ctl, main;   // the whole cell, the row the control sits in, the control itself
-    Box val;               // the value under a knob (w == 0: none)
+    Box val;               // the value under a knob, or the octave knob's value window (w == 0: none)
     Box lab;               // the name (w == 0: none)
     const char* labText;   // the name as the mockup shows it
     bool inBlock;          // one of a block of target buttons: the name is set a little tighter
